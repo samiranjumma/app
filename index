@@ -57,28 +57,31 @@ select * from book_copies;
 select * from borrower;
 select * from book_loan;
 
---2
-SELECT library_branch.branch_name,
-       COALESCE(book_copies.no_of_copies, 0) AS no_of_copies
-FROM library_branch
-LEFT JOIN book_copies
-    ON library_branch.branch_id = book_copies.branch_id
-   and book_copies.book_id = (
-        SELECT book.book_id
-        FROM book
-        WHERE book.title = 'DBMS'
-   );
+
    
 -- 1
-   SELECT book_copies.no_of_copies
-FROM book_copies
-JOIN book_copies
-    ON book.book_id = book_copies.book_id
-JOIN library_branch
-    ON book_copies.branch_id = library_branch.branch_id
-WHERE book.title = 'DBMS'
-  AND library_branch.branch_name = 'CSE Seminar Library';
-  
+SELECT bc.No_Of_Copies
+FROM BOOK b
+JOIN BOOK_COPIES bc
+ON b.BookId = bc.BookId
+JOIN LIBRARY_BRANCH lb
+ON bc.BranchId = lb.BranchId
+WHERE b.Title = 'DBMS'
+AND lb.BranchName = 'CSE Seminar Library';
+
+
+--2
+SELECT lb.BranchName, COALESCE(bc.No_Of_Copies, 0) AS No_Of_Copies
+FROM LIBRARY_BRANCH lb
+LEFT JOIN BOOK_COPIES bc
+ON lb.BranchId = bc.BranchId
+AND bc.BookId = (
+    SELECT BookId
+    FROM BOOK
+    WHERE Title = 'DBMS'
+);
+
+
   -- 3
   SELECT library_branch.branch_name,
        COALESCE(book_copies.no_of_copies, 0) AS no_of_copies
@@ -92,61 +95,50 @@ LEFT JOIN book_copies
    );
    
 --    4
-   SELECT borrower.name
-FROM borrower
-WHERE NOT EXISTS (
-    SELECT *
-    FROM book_loan
-    WHERE book_loan.card_no = borrower.card_no
-);
+SELECT br.Name
+FROM BORROWER br
+LEFT JOIN BOOK_LOAN bl
+ON br.CardNo = bl.CardNo
+WHERE bl.CardNo IS NULL;
 
 -- 5
-SELECT book.title,
-       borrower.name,
-       borrower.address
-FROM book_loan
-JOIN book
-    ON book_loan.book_id = book.book_id
-JOIN borrower
-    ON book_loan.card_no = borrower.card_no
-JOIN library_branch
-    ON book_loan.branch_id = library_branch.branch_id
-WHERE library_branch.branch_name = 'CSE Seminar Library'
-  AND book_loan.due_date = CURDATE();
+SELECT b.Title, br.Name, br.Address
+FROM BOOK_LOAN bl
+JOIN BOOK b
+ON bl.BookId = b.BookId
+JOIN BORROWER br
+ON bl.CardNo = br.CardNo
+JOIN LIBRARY_BRANCH lb
+ON bl.BranchId = lb.BranchId
+WHERE lb.BranchName = 'CSE Seminar Library'
+AND bl.DueDate = CURDATE();
   
 -- 6
-SELECT library_branch.branch_name,
-       COUNT(book_loan.book_id) AS total_books_loaned_out
-FROM library_branch
-LEFT JOIN book_loan
-    ON library_branch.branch_id = book_loan.branch_id
-GROUP BY library_branch.branch_id,
-         library_branch.branch_name;
+SELECT lb.BranchName, COUNT(bl.BookId) AS Total_Loaned_Books
+FROM LIBRARY_BRANCH lb
+LEFT JOIN BOOK_LOAN bl
+ON lb.BranchId = bl.BranchId
+GROUP BY lb.BranchName;
          
 -- 7
-SELECT borrower.name,
-       borrower.address,
-       COUNT(book_loan.book_id) AS number_of_books_checked_out
-FROM borrower
-JOIN book_loan
-    ON borrower.card_no = book_loan.card_no
-GROUP BY borrower.card_no,
-         borrower.name,
-         borrower.address
-HAVING COUNT(book_loan.book_id) > 2;
+SELECT br.Name, br.Address, COUNT(bl.BookId) AS Number_Of_Books
+FROM BORROWER br
+JOIN BOOK_LOAN bl
+ON br.CardNo = bl.CardNo
+GROUP BY br.CardNo, br.Name, br.Address
+HAVING COUNT(bl.BookId) > 2;
 
 -- 8
-SELECT book.title,
-       book_copies.no_of_copies
-FROM book
-JOIN book_authors
-    ON book.book_id = book_authors.book_id
-JOIN book_copies
-    ON book.book_id = book_copies.book_id
-JOIN library_branch
-    ON book_copies.branch_id = library_branch.branch_id
-WHERE book_authors.author_name = 'Ivan Bayross'
-  AND library_branch.branch_name = 'RU Central Library';
+SELECT b.Title, bc.No_Of_Copies
+FROM BOOK b
+JOIN BOOK_AUTHORS ba
+ON b.BookId = ba.BookId
+JOIN BOOK_COPIES bc
+ON b.BookId = bc.BookId
+JOIN LIBRARY_BRANCH lb
+ON bc.BranchId = lb.BranchId
+WHERE ba.AuthorName = 'Ivan Bayross'
+AND lb.BranchName = 'RU Central Library';
 
 
 -- 9
