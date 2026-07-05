@@ -1,0 +1,67 @@
+SELECT employee_name
+FROM works
+WHERE salary > (
+    SELECT MAX(salary)
+    FROM works
+    WHERE company_name = 'Janata'
+);
+
+SELECT w.employee_name, w.company_name, w.salary
+FROM works w
+JOIN (
+    SELECT company_name, AVG(salary) AS avg_salary
+    FROM works
+    GROUP BY company_name
+) AS company_avg
+ON w.company_name = company_avg.company_name
+WHERE w.salary > company_avg.avg_salary;
+
+
+SELECT company_name, COUNT(*) AS total_employees
+FROM works
+GROUP BY company_name
+ORDER BY total_employees DESC
+LIMIT 1;
+
+SELECT company_name, SUM(salary) AS payroll
+FROM works
+GROUP BY company_name
+ORDER BY payroll ASC
+LIMIT 1;
+
+SELECT company_name, AVG(salary) AS average_salary
+FROM works
+GROUP BY company_name
+HAVING AVG(salary) > (
+    SELECT AVG(salary)
+    FROM works
+    WHERE company_name = 'Agrani'
+);
+
+UPDATE works w
+JOIN (
+    SELECT DISTINCT m.manager_name
+    FROM manages m
+    JOIN works w2
+    ON m.employee_name = w2.employee_name
+    WHERE w2.company_name = 'Agrani'
+) AS mgr
+ON w.employee_name = mgr.manager_name
+SET w.salary = w.salary * 1.10;
+
+UPDATE works
+SET salary = CASE
+    WHEN salary * 1.10 > 19000 THEN salary * 1.03
+    ELSE salary * 1.10
+END
+WHERE employee_name IN (
+    SELECT DISTINCT manager_name
+    FROM manages
+);
+
+CREATE VIEW manager_avg_salary AS
+SELECT m.manager_name, AVG(w.salary) AS average_salary
+FROM manages m
+JOIN works w
+ON m.employee_name = w.employee_name
+GROUP BY m.manager_name;
