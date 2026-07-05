@@ -1,0 +1,54 @@
+SELECT DISTINCT W.PNo
+FROM Employee E
+JOIN Works_On W 
+ON E.SSN = W.SSN
+WHERE E.Name = 'Scott'
+
+UNION
+
+SELECT P.PNo
+FROM Employee E
+JOIN Department D 
+ON E.SSN = D.MgrSSN
+JOIN Project P 
+ON D.DNo = P.DNo
+WHERE E.Name = 'Scott';
+
+SELECT E.Name,
+       E.Salary AS Old_Salary,
+       E.Salary * 1.10 AS Resulting_Salary
+FROM Employee E
+JOIN Works_On W
+ON E.SSN = W.SSN
+JOIN Project P
+ON W.PNo = P.PNo
+WHERE P.PName = 'IOT';
+
+SELECT SUM(E.Salary) AS Total_Salary,
+       MAX(E.Salary) AS Maximum_Salary,
+       MIN(E.Salary) AS Minimum_Salary,
+       AVG(E.Salary) AS Average_Salary
+FROM Employee E
+JOIN Department D
+ON E.DNo = D.DNo
+WHERE D.DName = 'Accounts';
+
+SELECT E.Name
+FROM Employee E
+WHERE NOT EXISTS (
+    SELECT P.PNo
+    FROM Project P
+    WHERE P.DNo = 5
+    AND NOT EXISTS (
+        SELECT *
+        FROM Works_On W
+        WHERE W.SSN = E.SSN
+        AND W.PNo = P.PNo
+    )
+);
+
+SELECT DNo,
+       COUNT(CASE WHEN Salary > 600000 THEN 1 END) AS No_of_Employees
+FROM Employee
+GROUP BY DNo
+HAVING COUNT(*) > 5;
